@@ -1,0 +1,60 @@
+# Build output
+.gradle/
+.claude/
+.idea/
+build/
+bin/
+out/
+
+# Compiled class file
+*.class
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+replay_pid*
+
+# Local agent instructions
+AGENTS.md
+CLAUDE.md
+
+# Runtime data / local config
+config/
+logs/
+save/
+
+# Local environment and operating system files
+.env
+.env.*
+!.env.example
+.envrc
+*.local.properties
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+.netrc
+.DS_Store
+Thumbs.db
+desktop.ini

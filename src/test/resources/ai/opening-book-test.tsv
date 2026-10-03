@@ -1,0 +1,6 @@
+# rule minDifficulty type sequence moves source (tab separated)
+FREESTYLE	PROFESSIONAL	BOOK	7,7;6,8;8,7	9,7;8,6	manual-test
+FORBIDDEN	PROFESSIONAL	BOOK	7,7;6,8;8,7	7,8	manual-test
+FREESTYLE	MASTER	PROVEN_WIN	7,7;7,8;8,8	6,6	manual-test
+FREESTYLE	PROFESSIONAL	BOOK	7,3;0,0;7,4;0,1;7,5;0,2;7,6;1,0	6,6	manual-test
+FREESTYLE	PROFESSIONAL	BOOK	0,0;7,3;0,1;7,4;0,2;7,5;1,0;7,6	6,6	manual-test
