@@ -107,6 +107,40 @@ public class ChessLifecycleTest {
         });
     }
 
+    @Test public void selectedSideCommitsAtNewGameAndWhiteTriggersAiOpening() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            record.setMode(GameConst.MODE_AI);
+            record.setPlayerSide(GameConst.CHESS_BLACK);
+            addMove(); record.setStatus(GameConst.STATE_END);
+            class OpeningAI extends com.efun.gobang.ai.AIController {
+                int openings;
+                OpeningAI() { super(record, ctrl); }
+                @Override public void makeMove() {
+                    assertTrue(record.isAITurn());
+                    assertEquals(GameConst.CHESS_BLACK, record.getChessType());
+                    openings++;
+                }
+            }
+            OpeningAI ai = new OpeningAI(); ctrl.setAiController(ai);
+            try {
+                ctrl.newGame(GameConst.CHESS_WHITE);
+                assertEquals(GameConst.CHESS_WHITE, record.getPlayerSide());
+                assertEquals(0, record.getChessSum());
+                assertEquals(1, ai.openings);
+                ctrl.endGame(); ctrl.newGame();
+                assertEquals(GameConst.CHESS_WHITE, record.getPlayerSide());
+                assertEquals(2, ai.openings);
+                ctrl.endGame(); ctrl.newGame(GameConst.CHESS_BLACK);
+                assertEquals(GameConst.CHESS_BLACK, record.getPlayerSide());
+                assertEquals(2, ai.openings);
+                long revision = record.getRevision();
+                assertThrows(IllegalArgumentException.class, () -> ctrl.newGame(0));
+                assertEquals(revision, record.getRevision());
+                assertEquals(GameConst.CHESS_BLACK, record.getPlayerSide());
+            } finally { ai.shutdown(); ctrl.setAiController(null); }
+        });
+    }
+
     @Test public void rejectedModeDoesNotMutateRecord() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             addMove(); long revision = record.getRevision();

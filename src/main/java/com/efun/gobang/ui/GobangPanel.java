@@ -108,6 +108,7 @@ import com.efun.gobang.ui.factory.ComponentFactory;
 	 */
 	public void showControlPanel() {
 		statusLayout.show(statusPanel, CARD_CONTROL);
+		controlPanel.updateControlPanel();
 		ComponentFactory.getLeftPanel().updateTurn();
 	}
 	

@@ -90,10 +90,20 @@ public class ChessCtrl {
     }
 
     public void newGame() {
+        newGame(chessRecord.getPlayerSide());
+    }
+
+    /** 开局时提交执棋选择，避免结束后的选择改变上一局身份。 */
+    public void newGame(int playerSide) {
         requireEdt();
+        if (playerSide != GameConst.CHESS_BLACK && playerSide != GameConst.CHESS_WHITE) {
+            throw new IllegalArgumentException("玩家执棋方必须是黑方或白方");
+        }
         exitReplay();
         cancelCurrentActivity();
+        chessRecord.setPlayerSide(playerSide);
         chessRecord.resetGame(true);
+        syncPlayerSideSelection();
         rebuildBoard();
         resume();
     }
@@ -151,9 +161,15 @@ public class ChessCtrl {
         exitReplay();
         cancelCurrentActivity();
         ChessRecord.setChessRecord(loaded);
+        syncPlayerSideSelection();
         rebuildBoard();
         if (chessRecord.getStatus() == GameConst.STATE_START) resume();
         else refreshView();
+    }
+
+    private void syncPlayerSideSelection() {
+        GobangPanel panel = ComponentFactory.getExistingGobangPanel();
+        if (panel != null) panel.getControlPanel().syncPlayerSideSelection();
     }
 
     private static void requireEdt() {

@@ -12,6 +12,7 @@ import com.efun.gobang.record.ChessRecordPersistence;
 import com.efun.gobang.ui.base.MenuButton;
 import com.efun.gobang.ui.base.MenuButton.Variant;
 import com.efun.gobang.ui.base.PanelDivider;
+import com.efun.gobang.ui.base.PlayerSideSelector;
 import com.efun.gobang.ui.base.Toast;
 import com.efun.gobang.ui.base.VectorIcon;
 import com.efun.gobang.ui.constant.ViewConst;
@@ -42,6 +43,7 @@ public class ControlPanel extends JPanel {
     private static final int BUTTON_HEIGHT = 34;
 
     private JLabel titleLab = new JLabel("\u4eba\u673a\u5bf9\u6218");            //人机对战
+    private final PlayerSideSelector sideSelector = new PlayerSideSelector(ChessRecord.getInstance().getPlayerSide());
     private MenuButton newGameBtn;                                               //新局
     private MenuButton undoBtn;                                                  //悔棋
     private MenuButton pauseBtn;                                                 //暂停/继续
@@ -95,6 +97,7 @@ public class ControlPanel extends JPanel {
         add(Box.createVerticalStrut(12));
         add(divider);
         add(Box.createVerticalStrut(20));
+        add(sideSelector);
         add(newGameBtn);
         add(Box.createVerticalStrut(10));
         add(undoBtn);
@@ -144,6 +147,10 @@ public class ControlPanel extends JPanel {
         return button;
     }
 
+    public void syncPlayerSideSelection() {
+        sideSelector.setSide(ChessRecord.getInstance().getPlayerSide());
+    }
+
     public void updateModeDisplay() {
         if (ChessRecord.getInstance().getMode() == GameConst.MODE_AI) {
             titleLab.setText("\u4eba\u673a\u5bf9\u6218");
@@ -166,6 +173,9 @@ public class ControlPanel extends JPanel {
         AIController aiController = AppContext.getInstance().getAiController();
         boolean aiThinking = aiController != null && aiController.isThinking();
 
+        var replay = AppContext.getInstance().getReplayController();
+        sideSelector.updateAvailability(record.getMode() == GameConst.MODE_AI, playing,
+                replay != null && replay.isActive());
         newGameBtn.setEnabled(true);
         resignBtn.setEnabled(playing);
         endBtn.setEnabled(playing);
@@ -195,7 +205,10 @@ public class ControlPanel extends JPanel {
         newGameBtn.addActionListener(e -> {
             ChessRecord record = ChessRecord.getInstance();
             if (isPlaying(record) && !confirm("当前对局正在进行，重新开始将结束本局，是否继续？", "重新开始", AppDialogs.Action.RESTART)) return;
-            runGameAction(() -> controller().newGame());
+            runGameAction(() -> {
+                if (record.getMode() == GameConst.MODE_AI) controller().newGame(sideSelector.getSide());
+                else controller().newGame();
+            });
         });
         undoBtn.addActionListener(e -> runGameAction(() -> controller().chessRetract()));
         pauseBtn.addActionListener(e -> runGameAction(() -> {
