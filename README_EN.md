@@ -9,7 +9,7 @@ English | [简体中文](README.md)
 A 15×15 Gomoku (Five-in-a-Row) desktop game built with Java Swing. It supports local two-player and human-vs-AI games, saving and replaying games, and offers four AI difficulty levels, forbidden-move rules, and background/music settings.
 
 <p align="center">
-  <img src="docs/images/main.jpg" width="720" alt="Main window">
+  <img src="docs/images/main.jpg" width="640" alt="Main window">
 </p>
 
 ## Features
@@ -24,17 +24,9 @@ A 15×15 Gomoku (Five-in-a-Row) desktop game built with Java Swing. It supports 
 
 ## Screenshots
 
-| Human vs. AI (AI thinking) | Game over: winning line and stamp |
+| Game over | Replay |
 | :---: | :---: |
-| ![AI thinking](docs/images/ai-thinking.jpg) | ![Game over](docs/images/finish.jpg) |
-
-| Replay | Save game |
-| :---: | :---: |
-| ![Replay](docs/images/replay.jpg) | ![Save dialog](docs/images/save-dialog.jpg) |
-
-| Move record | Settings sidebar |
-| :---: | :---: |
-| ![Move record](docs/images/record.jpg) | ![Settings](docs/images/settings.jpg) |
+| ![Game over](docs/images/finish.jpg) | ![Replay](docs/images/replay.jpg) |
 
 ## Requirements
 

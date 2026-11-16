@@ -9,7 +9,7 @@
 一个使用 Java Swing 编写的 15×15 五子棋桌面游戏，支持双人对弈、人机对弈、棋局保存与回放，并提供四档搜索 AI、禁手规则和背景/音乐设置。
 
 <p align="center">
-  <img src="docs/images/main.jpg" width="720" alt="主界面">
+  <img src="docs/images/main.jpg" width="640" alt="主界面">
 </p>
 
 ## 功能特性
@@ -24,17 +24,9 @@
 
 ## 界面截图
 
-| 人机对弈（AI 思考中） | 终局：胜利连线与印章 |
+| 终局 | 复盘 |
 | :---: | :---: |
-| ![AI 思考中](docs/images/ai-thinking.jpg) | ![终局](docs/images/finish.jpg) |
-
-| 棋局复盘 | 保存棋局 |
-| :---: | :---: |
-| ![复盘](docs/images/replay.jpg) | ![保存棋局](docs/images/save-dialog.jpg) |
-
-| 棋谱记录 | 设置侧栏 |
-| :---: | :---: |
-| ![棋谱记录](docs/images/record.jpg) | ![设置侧栏](docs/images/settings.jpg) |
+| ![终局](docs/images/finish.jpg) | ![复盘](docs/images/replay.jpg) |
 
 ## 环境要求
 
