@@ -23,7 +23,7 @@ public class OpeningVarietyTest {
     private static Random noRandom() {
         return new Random(0) {
             @Override public int nextInt(int bound) {
-                throw new AssertionError("standard white reply is the only randomized move");
+                throw new AssertionError("unexpected opening randomness");
             }
         };
     }
@@ -139,6 +139,8 @@ public class OpeningVarietyTest {
     private static int[][] laterPosition() {
         int[][] position = firstStone(7, 7, 1);
         position[7][8] = 2;
+        position[8][8] = 1;
+        position[8][7] = 2;
         return position;
     }
 }

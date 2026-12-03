@@ -4,8 +4,11 @@ import com.efun.gobang.constant.GameConst;
 import com.efun.gobang.util.ChessUtil;
 import org.junit.Test;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 
@@ -23,6 +26,10 @@ public class OpeningBookTest {
     private static int display(String coordinate) {
         int[] xy = ChessUtil.coordinateConvert(coordinate.replaceFirst("([A-O])", "$1,"));
         return at(xy[0], xy[1]);
+    }
+
+    private static byte[] position(String sequence) {
+        return cells(Arrays.stream(sequence.split(" ")).mapToInt(OpeningBookTest::display).toArray());
     }
 
     private static int[][] grid(byte[] cells) {
@@ -73,20 +80,70 @@ public class OpeningBookTest {
         assertTrue(production.candidates(cells(center, display("H10")), 1, false, Difficulty.MASTER).isEmpty());
     }
 
-    @Test public void productionSearchUsesFirstThreeMoves() {
-        SearchEngine engine = new SearchEngine();
+    @Test public void professionalKeepsPreferredThirdMoveAndMasterVariesIt() {
+        OpeningBook production = OpeningBook.defaultBook();
+        SearchEngine engine = new SearchEngine(new Random(1));
+        for (boolean ban : new boolean[]{true, false}) {
+            for (String white2 : List.of("H9", "I9")) {
+                byte[] entrance = position("H8 " + white2);
+                int[][] board = grid(entrance);
+                assertEquals(display(white2.equals("H9") ? "I9" : "I7"),
+                        engine.search(board, 1, Difficulty.PROFESSIONAL, ban, () -> false, 100, 0));
+                assertEquals("opening_book", engine.getStopReason());
+                List<Integer> candidates = production.candidates(entrance, 1, ban, Difficulty.MASTER);
+                Set<Integer> played = new HashSet<>();
+                for (int i = 0; i < 24; i++) {
+                    int move = engine.search(board, 1, Difficulty.MASTER, ban, () -> false, 100, 0);
+                    assertTrue(candidates.contains(move));
+                    assertEquals("opening_book", engine.getStopReason());
+                    played.add(move);
+                }
+                assertTrue(played.size() > 2);
+            }
+        }
+    }
+
+    @Test public void productionSearchUsesWinningFifthsAndKeepsBookOrder() {
+        SearchEngine engine = new SearchEngine(new Random(1));
+        String[][] samples = {
+                {"H8 H9 H10 I9", "G9"},   // D1 寒星
+                {"H8 H9 I10 I9", "J9"},   // D2 溪月，经 I2 峡月转置
+                {"H8 H9 I9 I8", "J7"},    // D4 花月
+                {"H8 H9 I8 J8", "I7"},    // D6 雨月，经 I6 云月转置
+                {"H8 H9 I7 I9", "G9"},    // D9 丘月
+                {"H8 I9 J7 H9", "I7"},    // I4 水月
+                {"H8 I9 J6 H9", "I7"},    // I5 流星
+                {"H8 I9 I7 G9", "J7"},    // I7 浦月
+                {"H8 I9 H6 H9", "G9"}     // I10 明星
+        };
         for (boolean ban : new boolean[]{true, false}) {
             for (Difficulty difficulty : new Difficulty[]{Difficulty.PROFESSIONAL, Difficulty.MASTER}) {
-                int first = engine.search(grid(cells()), 1, difficulty, ban, () -> false, 100, 0);
-                assertEquals(display("H8"), first);
-                assertEquals("opening_center", engine.getStopReason());
-                assertEquals(display("I9"), engine.search(grid(cells(display("H8"), display("H9"))),
-                        1, difficulty, ban, () -> false, 100, 0));
-                assertEquals("opening_book", engine.getStopReason());
-                assertEquals(display("I7"), engine.search(grid(cells(display("H8"), display("I9"))),
-                        1, difficulty, ban, () -> false, 100, 0));
-                assertEquals("opening_book", engine.getStopReason());
+                for (String[] sample : samples) {
+                    assertEquals(sample[0], display(sample[1]), engine.search(grid(position(sample[0])),
+                            1, difficulty, ban, () -> false, 100, 0));
+                    assertEquals("opening_book", engine.getStopReason());
+                }
             }
+        }
+        assertTrue(OpeningBook.defaultBook().candidates(position("H8 H9 J10 I9"),
+                1, true, Difficulty.MASTER).isEmpty()); // D3a 的黑五图中没有必胜着。
+    }
+
+    @Test public void productionWhiteResponsesUseForbiddenRules() {
+        SearchEngine engine = new SearchEngine(new Random(1));
+        String[][] samples = {
+                {"H8 H9 J6", "G8"},         // D13 游星白四
+                {"H8 I9 F6", "I10"},        // I13 彗星白四
+                {"H8 I9 F6 I10 H6", "H9"},  // I13 彗星白六
+                {"H8 I9 J10 H10 G9", "J8"}  // I1 长星白六
+        };
+        for (String[] sample : samples) {
+            byte[] cells = position(sample[0]);
+            int[][] board = grid(cells);
+            assertEquals(sample[0], display(sample[1]),
+                    engine.search(board, 2, Difficulty.PROFESSIONAL, true, () -> false, 100, 0));
+            assertEquals("opening_book", engine.getStopReason());
+            assertTrue(OpeningBook.defaultBook().candidates(cells, 2, false, Difficulty.MASTER).isEmpty());
         }
     }
 

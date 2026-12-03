@@ -3,6 +3,7 @@ package com.efun.gobang.ai;
 import com.efun.gobang.constant.GameConst;
 
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * 通过迭代加深搜索选择落子，使用 negamax、PVS、置换表和 VCF 威胁搜索。
@@ -88,7 +89,7 @@ public final class SearchEngine {
         this(new java.util.Random());
     }
 
-    /** 随机源只用于白方回应天元首手；注入固定种子可复现选点。 */
+    /** 注入固定种子可复现白方第二手和大师黑方第三手的选点。 */
     public SearchEngine(java.util.Random rng) {
         this(rng, OpeningBook.defaultBook());
     }
@@ -204,8 +205,13 @@ public final class SearchEngine {
         }
 
         // 先检查直接获胜和必须封堵的落子，再查询开局库；跳过越界或非法候选。
-        for (int mv : openingBook.candidates(board.cells, side, ban, diff)) {
+        List<Integer> bookMoves = openingBook.candidates(board.cells, side, ban, diff);
+        int bookSize = bookMoves.size();
+        int start = board.stones == 2 && side == GameConst.CHESS_BLACK && diff == Difficulty.MASTER && bookSize > 1
+                ? rng.nextInt(bookSize) : 0;
+        for (int i = 0; i < bookSize; i++) {
             checkCancellation();
+            int mv = bookMoves.get((start + i) % bookSize);
             if (mv >= 0 && mv < Board.CELLS && legal(mv, side)) {
                 stopReason = "opening_book";
                 return mv;

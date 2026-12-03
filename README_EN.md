@@ -66,7 +66,7 @@ The application reads music, configuration, and saves relative to the working di
 
 The board is 15×15. Players take turns placing stones, and the first to connect five stones in a row wins. When forbidden moves are enabled, black may not play an overline, double-three, or double-four; white is not subject to these restrictions. The game also supports AI difficulty selection, undo/replay, and game records.
 
-The AI offers four levels: Beginner, Amateur, Professional, and Master. Search checks immediate wins and forced defenses, and uses shape evaluation, VCF threat search, and opening knowledge; each level uses different search depths, candidate counts, and budgets. Opening knowledge is integrated, but the production opening book currently contains no theoretical positions.
+The AI offers four levels (Beginner, Amateur, Professional, and Master). Search handles immediate wins and forced defenses first, then uses the opening book, shape evaluation, and VCF threat search. Professional and Master use the book for Black's fifth move and for White's responses to patterns such as Yusei and Suisei when forbidden moves are enabled. Professional prefers Kagetsu or Hogetsu for Black's third move. Master can choose among several openings.
 
 ## Runtime Directories
 
